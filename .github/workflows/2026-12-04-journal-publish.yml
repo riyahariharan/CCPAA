@@ -1,0 +1,77 @@
+# Checks the journal inbox every 15 minutes, publishes new PDF updates, and deploys the site to
+# GitHub Pages. It also deploys on every push to main and when started by hand from the Actions tab.
+# Setup steps are in README.md.
+name: Journal and site
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Check the journal inbox
+        id: mail
+        if: github.event_name != 'push'
+        env:
+          JOURNAL_IMAP_HOST: ${{ secrets.JOURNAL_IMAP_HOST }}
+          JOURNAL_IMAP_USER: ${{ secrets.JOURNAL_IMAP_USER }}
+          JOURNAL_IMAP_PASSWORD: ${{ secrets.JOURNAL_IMAP_PASSWORD }}
+          JOURNAL_ALLOWED_SENDERS: ${{ secrets.JOURNAL_ALLOWED_SENDERS }}
+          JOURNAL_CODE: ${{ secrets.JOURNAL_CODE }}
+        run: python tools/2026-12-04-journal-mail.py
+
+      - name: Save new updates to the repository
+        if: steps.mail.outputs.changed == 'true'
+        run: |
+          git config user.name "ccpaa-journal"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/journal
+          git commit -m "Journal: publish updates from email"
+          git push
+
+      - name: Decide whether to deploy
+        id: decide
+        run: echo "deploy=${{ github.event_name != 'schedule' || steps.mail.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the site
+        if: steps.decide.outputs.deploy == 'true'
+        run: python src/build.py
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.decide.outputs.deploy == 'true'
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

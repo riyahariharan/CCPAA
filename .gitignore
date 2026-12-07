@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+local-preview/
+artifact-preview/
+*.zip
+*-backup/
+screenshots/
+.DS_Store

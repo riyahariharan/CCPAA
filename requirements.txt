@@ -1,0 +1,6 @@
+# for src/build.py (fonts and the map) and the journal email script
+fonttools>=4.50
+brotli>=1.1
+uharfbuzz>=0.39
+shapely>=2.0
+pypdf>=4.0
