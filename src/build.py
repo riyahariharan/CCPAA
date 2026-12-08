@@ -140,7 +140,7 @@ def footer(cur, absolute):
   <div class="wrap foot-grid">
     <div class="foot-brand">
       {brand(cur, absolute, stacked=True)}
-      <p>An association of consumer attorneys and advocates defending the laws that protect Californians, founded by Daniel T. LeBel.</p>
+      <p>An association of consumer attorneys and advocates defending the laws that protect Californians.</p>
     </div>
     <div><h2>Find help</h2><ul><li><a href="{a('directory/')}">Attorney Directory</a></li><li><a href="{a('directory/#help')}">Lawyer referral services</a></li></ul></div>
     <div><h2>The association</h2><ul>
@@ -406,7 +406,6 @@ def build_home():
     </div>
     {engraving()}
   </div>
-  <div class="hero-foot"><div class="wrap"><p>Founded by Daniel T. LeBel in San Francisco</p><p>Fourteen consumer laws, set along the lines of latitude</p></div></div>
   <div class="hero-rule">{microline()}</div>
 </section>
 
@@ -505,7 +504,7 @@ def dir_form(cur, compact=False, action=None):
     return f"""<form class="dir{' dir-compact' if compact else ''}"{act} method="get" novalidate role="search" aria-label="Search the {DIRECTORY}"{'' if compact else ' id="dir-search"'} data-zips="{href('assets/data/ca-zips.js', cur)}">
   <div class="dir-row">
     <div class="dir-zip"><label for="d-zip{sfx}">ZIP code</label><input id="d-zip{sfx}" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" spellcheck="false"></div>
-    <div><label for="d-area{sfx}">Area of practice</label><select id="d-area{sfx}" name="area"><option value="">All areas</option>{opts}</select></div>
+    <div><label for="d-area{sfx}">Area of practice</label><select id="d-area{sfx}" name="area"><option value="">All Areas</option>{opts}</select></div>
     <div class="dir-go"><button class="btn btn-act" type="submit">Search</button></div>
   </div>
   {status}
@@ -557,7 +556,7 @@ def build_directory():
   </div>
 </section>"""
     page(p, f"{DIRECTORY} | {ORG}",
-         "Find a California consumer protection attorney by ZIP code and area of practice, including lemon law, auto fraud, debt collection, and credit.",
+         "Find a California consumer protection attorney by ZIP code and area of practice, including Lemon Law, Auto Sales Fraud, Consumer Collection Defense, and Credit and Banking.",
          body, schema=[crumbs_schema(trail)])
 
 
@@ -692,7 +691,7 @@ def build_news():
                     f'<div><h3><a href="{a("news/" + x["slug"] + "/")}">{html.escape(x["title"])}</a>{tag}</h3>'
                     f'<p>{html.escape(x["summary"])}</p><p class="j-hit" hidden></p>{topic_links(x["topics"], p)}</div></li>')
     events = [("Sacramento Lobby Day", "Members, partners, and affected consumers meet lawmakers at the Capitol.", "advocacy/#lobby-day"),
-              ("Know-your-rights webinars", "Free online sessions for consumers on car buying, lemon law, debt collection, and more.", None),
+              ("Know-your-rights webinars", "Free online sessions for consumers on car buying, lemon law, collection defense, and more.", None),
               ("Programs for attorneys", "Workshops and seminars on California consumer law practice.", "attorneys/#benefits")]
     ev = "".join(f'<li><span class="when">Date to be announced</span><div><h3>{t}</h3><p>{d}</p>{f"""<p style="margin-top:14px"><a class="tlink" href="{a(l)}">Learn more</a></p>""" if l else ""}</div></li>' for t, d, l in events)
     trail = [("", "Home"), (p, "Journal")]
@@ -806,9 +805,7 @@ def build_about():
          "<p>Effective consumer protection takes a united front. The association works alongside consumer and community advocacy groups, attorney membership organizations and bar associations, and public agencies that enforce consumer protection laws.</p>"),
         ("founder", "Founder",
          '<p class="founder-name" style="font-size:clamp(40px,3.6vw,56px)">Daniel T. LeBel</p>'
-         "<p>Daniel T. LeBel founded the California Consumer Protection Attorneys Association. He is a San Francisco consumer protection attorney and leads the "
-         'Consumer Law Practice of Daniel T. LeBel.</p>'
-         "<p>Dan has prosecuted complex consumer protection cases against some of the country's largest corporations, and he has been a member of the National Association of Consumer Advocates since he began practicing. He earned his law degree from the University of California College of the Law, San Francisco, in 2006.</p>"),
+         "<p>Dan is a San Francisco consumer protection attorney who leads the Consumer Law Practice of Daniel T. LeBel. He has prosecuted complex cases against some of the country's largest corporations, is a member of the National Association of Consumer Advocates, and earned his law degree from UC Law San Francisco in 2006.</p>"),
     ]
     aside = f"""<div class="panel"><h2>The founding year</h2><p>Attorneys, organizations, and supporters can be part of the association from the start.</p>
 <a class="btn btn-act" href="{href('get-involved/', p)}">Get involved</a></div>"""

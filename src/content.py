@@ -19,7 +19,7 @@ TIMELINE = [
     ("1970", "added", "Consumers Legal Remedies Act",
      "Bans a list of deceptive practices in consumer sales and lets consumers sue for damages and fees."),
     ("1977", "added", "Rosenthal Fair Debt Collection Practices Act",
-     "Extends limits on abusive debt collection to original creditors."),
+     "Holds original creditors, not just collection agencies, to fair collection rules."),
     ("1977", "added", "Unfair Competition Law",
      "Moved into Business and Professions Code &sect; 17200, building on a statute that dates to 1872."),
     ("1982", "added", "Tanner Consumer Protection Act",

@@ -136,7 +136,7 @@
     var items = [].slice.call(list.children), byName = items.slice();
     var zipIn = dirForm.querySelector('[name="zip"]'), areaIn = dirForm.querySelector('[name="area"]');
     var status = document.getElementById("dir-status"), zipLoad = null;
-    var areaLabel = function (v) { var o = areaIn.querySelector('option[value="' + v + '"]'); return o ? o.textContent.toLowerCase() : ""; };
+    var areaLabel = function (v) { var o = areaIn.querySelector('option[value="' + v + '"]'); return o ? o.textContent : ""; };
     var loadZips = function () {
       if (window.CA_ZIPS) return Promise.resolve(window.CA_ZIPS);
       if (!zipLoad) zipLoad = new Promise(function (ok, fail) {
