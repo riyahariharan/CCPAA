@@ -210,18 +210,14 @@ em{font-style:italic}
 
 /* home: Lobby Day and founder */
 .section-tight{padding-block:clamp(56px,6vw,96px)}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.pair > div{padding:0 clamp(0px,4vw,72px) 0 0}
-.pair > div + div{border-left:1px solid var(--rule);padding-left:clamp(28px,4vw,72px);padding-right:0}
+.lobby{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--s6) clamp(40px,6vw,96px);align-items:center}
+.lobby .capitol{max-width:440px;margin:0}
+.lobby p{max-width:34em;text-wrap:pretty}
 .capitol{display:block;width:100%;max-width:280px;height:auto;color:var(--gold-ink);margin:0 0 24px}
-.pair h3{font-size:clamp(28px,2.4vw,36px);font-weight:300;letter-spacing:-.022em;margin-bottom:10px}
-.pair p{color:var(--ink-2)}
+.lobby h2{font-size:clamp(28px,2.4vw,36px);font-weight:300;letter-spacing:-.022em;margin-bottom:10px}
+.lobby p{color:var(--ink-2)}
 .when{display:block;font:550 13.5px/1.4 var(--sans);letter-spacing:.04em;color:var(--gold-ink);margin:0 0 16px}
 .founder-name{font:300 clamp(36px,3.4vw,52px)/1 var(--serif);letter-spacing:-.03em;margin:0 0 8px}
-.founder-role{font:italic 400 19px/1.4 var(--serif);color:var(--slate);margin:0 0 16px}
-.creds{list-style:none;margin:18px 0 24px;padding:0}
-.creds li{padding:9px 0;border-top:1px solid var(--rule);font:500 14.5px/1.45 var(--sans);color:var(--ink-2)}
-.creds li:last-child{border-bottom:1px solid var(--rule)}
 
 /* home and get involved: invitation */
 .ways3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule-d)}
@@ -422,9 +418,8 @@ p.contact-line{font:300 clamp(24px,2.2vw,32px)/1.3 var(--serif);color:var(--ink)
   .ledger li{grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0 14px 26px}
   .ledger .dot{top:22px}
   .ledger .kind{justify-self:start}
-  .diptych,.pair{grid-template-columns:minmax(0,1fr)}
-  .pair > div{padding-right:0}
-  .pair > div + div{border-left:0;border-top:1px solid var(--rule);padding:56px 0 0;margin-top:56px}
+  .diptych,.lobby{grid-template-columns:minmax(0,1fr)}
+  .lobby .capitol{max-width:280px}
   .ways3{grid-template-columns:minmax(0,1fr)}
   .ways3 > div,.ways3 > div + div{padding:32px 0 8px;border-left:0;border-top:1px solid var(--rule-d)}
   .ways3 > div:first-child{border-top:0}

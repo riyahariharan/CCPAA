@@ -450,23 +450,16 @@ def build_home():
   </div>
 </section>
 
-<section class="section section-tight tint" aria-label="Lobby Day and founder">
-  <div class="wrap"><div class="pair">
+<section class="section section-tight tint" aria-labelledby="lobby-h">
+  <div class="wrap lobby">
+    {capitol_svg()}
     <div>
-      {capitol_svg()}
-      <h3>Sacramento Lobby Day</h3>
+      <h2 id="lobby-h">Sacramento Lobby Day</h2>
       <span class="when">Date to be announced</span>
       <p>Members, partners, legal experts, and affected consumers will meet lawmakers at the Capitol to make the case for strong consumer protection.</p>
       <a class="tlink" href="{a('advocacy/#lobby-day')}">About Lobby Day</a>
     </div>
-    <div>
-      <p class="founder-name">Daniel T. LeBel</p>
-      <p class="founder-role">Founder</p>
-      <p>A San Francisco consumer protection attorney who has prosecuted complex cases against some of the country's largest corporations.</p>
-      <ul class="creds"><li>Leads the Consumer Law Practice of Daniel T. LeBel</li><li>Member of the National Association of Consumer Advocates</li><li>J.D., UC Law San Francisco, 2006</li></ul>
-      <a class="tlink" href="{a('about/')}">About the association</a>
-    </div>
-  </div></div>
+  </div>
 </section>
 
 <section class="section dark invite" aria-labelledby="invite-h">
@@ -484,7 +477,6 @@ def build_home():
 </section>"""
     schema = [{"@context": "https://schema.org", "@type": "Organization", "name": ORG, "alternateName": "CCPAA",
                "url": BASE, "logo": BASE + "assets/img/logo.svg",
-               "founder": {"@type": "Person", "name": "Daniel T. LeBel"},
                "areaServed": {"@type": "State", "name": "California"}}]
     page("", f"{ORG} | Protecting the laws that protect Californians",
          "An association of California consumer attorneys and advocates defending the state's consumer protection laws through education, advocacy, and support for legal action.",
