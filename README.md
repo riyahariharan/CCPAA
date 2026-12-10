@@ -7,11 +7,18 @@ turns emailed PDFs into Journal updates.
 ## Folders
 
 - `src/` holds the page text (`content.py`), directory listings (`directory.py`), logo and map drawing (`brand.py`), the generator (`build.py`), and Journal updates (`journal/`).
-- `site/assets/` holds styles, scripts, fonts, images and the California ZIP table.
+- `site/assets/` holds styles, scripts, fonts and images. `src/data/` holds the California ZIP table the directory search uses.
 - `tools/` holds the journal email script and the checks.
 
 Build locally with `pip install -r requirements.txt`, then `python src/build.py`. Run
 `python src/build.py preview` for a copy you can open straight from disk in `local-preview/`.
+
+## Attorney Directory (turned off)
+
+The directory page is turned off for launch. Its listings (`src/directory.py`), ZIP table
+(`src/data/ca-zips.js`), styles and scripts all stay in the repository. To bring it back, set
+`DIRECTORY_ON = True` near the top of `src/build.py` and push. The page comes back along with the
+menu link, the homepage search, the footer links, the membership perk and the listing request section.
 
 ## Putting the demo on GitHub Pages
 

@@ -36,8 +36,13 @@ ORG = "California Consumer Protection Attorneys Association"
 YEAR = "2026"
 UPDATED = "November 2026"
 
-NAV = [("directory/", "Attorney Directory"), ("attorneys/", "For Attorneys"), ("advocacy/", "Advocacy"),
-       ("news/", "Journal"), ("about/", "About")]
+# The Attorney Directory is turned off for launch. Its page, listings (src/directory.py), ZIP table
+# (src/data/ca-zips.js), styles and scripts all stay in the repo. Set this to True and rebuild to bring
+# back the page and every link to it.
+DIRECTORY_ON = False
+
+NAV = ([("directory/", "Attorney Directory")] if DIRECTORY_ON else []) + [
+       ("attorneys/", "For Attorneys"), ("advocacy/", "Advocacy"), ("news/", "Journal"), ("about/", "About")]
 
 
 def _mail_data():
@@ -135,14 +140,16 @@ def header(cur, absolute):
 
 def footer(cur, absolute):
     a = lambda t: href(t, cur, absolute)
+    find_help = (f"""<div><h2>Find help</h2><ul><li><a href="{a('directory/')}">Attorney Directory</a></li><li><a href="{a('directory/#help')}">Lawyer referral services</a></li></ul></div>"""
+                 if DIRECTORY_ON else "")
     return f"""<footer class="site-footer">
   {microline()}
-  <div class="wrap foot-grid">
+  <div class="wrap foot-grid{'' if DIRECTORY_ON else ' foot-3'}">
     <div class="foot-brand">
       {brand(cur, absolute, stacked=True)}
       <p>An association of consumer attorneys and advocates defending the laws that protect Californians.</p>
     </div>
-    <div><h2>Find help</h2><ul><li><a href="{a('directory/')}">Attorney Directory</a></li><li><a href="{a('directory/#help')}">Lawyer referral services</a></li></ul></div>
+    {find_help}
     <div><h2>The association</h2><ul>
       <li><a href="{a('about/')}">About</a></li><li><a href="{a('attorneys/')}">For Attorneys</a></li>
       <li><a href="{a('advocacy/')}">Advocacy</a></li><li><a href="{a('news/')}">Journal</a></li>
@@ -381,6 +388,18 @@ def capitol_svg():
 def build_home():
     cur = ""
     a = lambda t: href(t, cur)
+    if DIRECTORY_ON:
+        hero_actions = f'<a class="btn btn-act" href="{a("directory/")}">Find an attorney</a>\n        <a class="tlink" href="{a("attorneys/")}">For Attorneys</a>'
+        californians = f"""<div class="side-c">
+    <h2>For Californians</h2>
+    <p class="intro">Find a California attorney who represents consumers, by ZIP code and area of practice.</p>
+    {dir_form("", compact=True, action=a('directory/'))}
+    <div class="actions"><a class="tlink" href="{a('directory/')}">See all {len(ATTORNEYS)} attorneys</a><a class="tlink" href="{a('directory/#help')}">Need help now?</a></div>
+  </div>"""
+        listing_perk = f"<li>A listing in the {DIRECTORY}</li>"
+    else:
+        hero_actions = f'<a class="btn btn-act" href="{a("attorneys/")}">For Attorneys</a>'
+        californians = listing_perk = ""
     commitments = [
         ("Educate", "Public education for consumers, and programs that keep attorneys current on California law.", "news/", "Read the journal"),
         ("Advocate", "A steady voice in Sacramento for strong consumer protection, and against efforts to weaken it.", "advocacy/", "Our advocacy"),
@@ -400,8 +419,7 @@ def build_home():
       <h1 id="hero-h">Protecting the laws that protect Californians.</h1>
       <p class="lede">An association of California consumer attorneys and advocates, formed to defend the rights the state's consumer laws guarantee.</p>
       <div class="actions">
-        <a class="btn btn-act" href="{a('directory/')}">Find an attorney</a>
-        <a class="tlink" href="{a('attorneys/')}">For Attorneys</a>
+        {hero_actions}
       </div>
     </div>
     {engraving()}
@@ -417,18 +435,13 @@ def build_home():
   </div>
 </section>
 
-<section class="diptych" aria-label="Where to start">
-  <div class="side-c">
-    <h2>For Californians</h2>
-    <p class="intro">Find a California attorney who represents consumers, by ZIP code and area of practice.</p>
-    {dir_form("", compact=True, action=a('directory/'))}
-    <div class="actions"><a class="tlink" href="{a('directory/')}">See all {len(ATTORNEYS)} attorneys</a><a class="tlink" href="{a('directory/#help')}">Need help now?</a></div>
-  </div>
+<section class="diptych{'' if DIRECTORY_ON else ' solo'}" aria-label="Where to start">
+  {californians}
   <div class="side-a">
     {rosette()}
     <h2>For Attorneys</h2>
     <p class="intro">The association is forming its first circle of members, consumer attorneys who want a shared voice in Sacramento.</p>
-    <ul class="marks"><li>Coalition advocacy and a seat at Lobby Day</li><li>Help with appeals and depublication requests</li><li>Programs, mentorship, and a pro bono network</li><li>A listing in the {DIRECTORY}</li></ul>
+    <ul class="marks"><li>Coalition advocacy and a seat at Lobby Day</li><li>Help with appeals and depublication requests</li><li>Programs, mentorship, and a pro bono network</li>{listing_perk}</ul>
     <div class="actions"><a class="btn btn-outline" href="{a('get-involved/#membership')}">Founding Membership</a><a class="tlink" href="{a('attorneys/')}">Member benefits</a></div>
   </div>
 </section>
@@ -567,9 +580,11 @@ def build_attorneys():
             ("Mentorship and a pro bono network", "Community", "Experienced practitioners paired with attorneys newer to the field, and attorneys willing to help consumers with limited means."),
             ("Research and policy", "Insight", "Tracking of consumer complaints, outcomes, and legislative trends, with policy briefs on emerging issues."),
         ])),
+    ] + ([
         ("directory", DIRECTORY,
          f"<p>The directory helps consumers find California attorneys who represent them, searchable by ZIP code and area of practice. Any California consumer attorney can ask to be listed or send a correction.</p>"
          f'<div class="actions" style="margin-top:24px">{mail("Request a listing", "Directory listing request", p, "btn btn-act")}<a class="tlink" href="{href("directory/", p)}">See the directory</a></div>'),
+    ] if DIRECTORY_ON else []) + [
         ("ethics", "Ethical standards",
          "<p>The association is developing a code of conduct for consumer protection attorneys, modeled on established national guidelines for consumer and class action practice. It will address these commitments.</p>"
          + ul(["Putting clients' interests first in every decision.", "Fair, transparent fees, explained in writing.",
@@ -579,7 +594,8 @@ def build_attorneys():
     aside = f"""<div class="panel"><h2>Founding Membership</h2><p>Tell us about your practice. We will be in touch as enrollment opens.</p>
 {mail("Apply by email", "Founding Membership", p, "btn btn-act")}</div>"""
     interior(p, f"For Attorneys | {ORG}",
-             "Founding Membership for California consumer protection attorneys: advocacy, programs, appellate support, mentorship, and the Consumer Protection Attorney Directory.",
+             "Founding Membership for California consumer protection attorneys: advocacy, programs, appellate support, mentorship"
+             + (", and the Consumer Protection Attorney Directory." if DIRECTORY_ON else ", and a pro bono network."),
              "For Attorneys",
              "A statewide circle of consumer protection attorneys, working to strengthen California's consumer laws and to hold the profession to a high standard.",
              sections, [("", "Home"), (p, "For Attorneys")], aside=aside, note=False)
@@ -746,6 +762,11 @@ def build_news():
 
 def build_get_involved():
     p = "get-involved/"
+    if DIRECTORY_ON:
+        help_line = f'If you need help with a legal problem, <a href="{href("directory/#help", p)}">the Attorney Directory page</a> explains how to reach a lawyer referral service certified by the State Bar.'
+    else:
+        _, phone, tel = HELP["lrs"]
+        help_line = f'If you need help with a legal problem, call the State Bar of California at <a href="{tel}">{phone}</a> to reach a certified lawyer referral service.'
     trail = [("", "Home"), (p, "Get involved")]
     ways = [
         ("membership", "Founding Membership", "Consumer attorneys across California can apply to be among the association's first members. Membership levels will be announced as enrollment opens.",
@@ -763,7 +784,7 @@ def build_get_involved():
     body = f"""{page_head(p, trail, 'Get involved', 'The association is in its founding year. Whether you practice consumer law, care about fair markets, or were wronged by a business, there is a place for you.')}
 <section class="section"><div class="wrap"><ul class="ways">{items}</ul>
 <div class="section-head" style="margin:clamp(72px,7vw,110px) 0 0"><div><h2 id="contact">Contact</h2><p class="contact-line">{mail(None, "", p)}</p></div>
-<p>If you need help with a legal problem, <a href="{href('directory/#help', p)}">the Attorney Directory page</a> explains how to reach a lawyer referral service certified by the State Bar. Contacting the association does not create an attorney-client relationship.</p></div>
+<p>{help_line} Contacting the association does not create an attorney-client relationship.</p></div>
 </div></section>"""
     page(p, f"Get involved | {ORG}", "Apply for Founding Membership, support the association, join the journal list, partner with us, or share your story.",
          body, schema=[crumbs_schema(trail)])
@@ -810,11 +831,12 @@ def build_about():
 
 def build_404():
     a = lambda t: href(t, "")
+    second = f'<a class="tlink" href="{a("directory/")}">Attorney Directory</a>' if DIRECTORY_ON else f'<a class="tlink" href="{a("attorneys/")}">For Attorneys</a>'
     body = f"""<section class="dark lost"><div class="wrap">
   <div>
     <h1>This page isn't on the map.</h1>
     <p class="lede" style="color:var(--ivory-2);max-width:30em;margin:0 0 40px">It may have moved, or the address may be mistyped.</p>
-    <div class="actions"><a class="btn btn-act" href="{a('')}">Go to the homepage</a><a class="tlink" href="{a('directory/')}">Attorney Directory</a></div>
+    <div class="actions"><a class="btn btn-act" href="{a('')}">Go to the homepage</a>{second}</div>
   </div>
   <img src="{a('assets/img/state-microprint.svg')}" alt="" width="412" height="468">
 </div></section>"""
@@ -825,7 +847,7 @@ def build_404():
 def build_meta():
     if MODE != "prod":
         return
-    paths = ["", "directory/"] + \
+    paths = [""] + (["directory/"] if DIRECTORY_ON else []) + \
             ["attorneys/", "advocacy/", "news/"] + ["news/" + x["slug"] + "/" for x in journal_items()] + ["get-involved/", "about/"]
     urls = "".join(f"<url><loc>{BASE}{p}</loc><lastmod>2026-11-27</lastmod></url>" for p in paths)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
@@ -839,7 +861,17 @@ def main():
             shutil.rmtree(OUT)
         shutil.copytree(ROOT / "site/assets", OUT / "assets")
     build_home()
-    build_directory()
+    zips_out = OUT / "assets/data/ca-zips.js"
+    if DIRECTORY_ON:
+        build_directory()
+        zips_out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "src/data/ca-zips.js", zips_out)
+    else:
+        # Turned off: make sure nothing from an earlier build is still published.
+        shutil.rmtree(OUT / "directory", ignore_errors=True)
+        zips_out.unlink(missing_ok=True)
+        if zips_out.parent.exists() and not any(zips_out.parent.iterdir()):
+            zips_out.parent.rmdir()
     build_attorneys()
     build_advocacy()
     build_news()

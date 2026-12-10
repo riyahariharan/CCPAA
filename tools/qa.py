@@ -153,18 +153,19 @@ async def main():
                 await pg.wait_for_timeout(900)
                 after = await pg.evaluate("document.querySelectorAll('#ledger li.on').length")
                 print("ledger rows lit:", before, "->", after)
-                # directory search: a ZIP sorts by distance, an area filters
-                await pg.goto(HOST + "directory/", wait_until="networkidle")
-                await pg.fill("#d-zip", "94110")
-                await pg.wait_for_timeout(700)
-                first = await pg.evaluate("[...document.querySelectorAll('.lst:not([hidden]) .lst-place')][0].textContent")
-                await pg.select_option("#d-area", "collection-defense")
-                await pg.wait_for_timeout(300)
-                shown = await pg.evaluate("document.querySelectorAll('.lst:not([hidden])').length")
-                status = await pg.inner_text("#dir-status")
-                print("directory 94110:", first, "| collection defense:", shown, "|", status)
-                if "mile" not in first or not shown or "nearest to 94110" not in status:
-                    problems.append("directory search broken")
+                # directory search: a ZIP sorts by distance, an area filters (only when the directory is on)
+                if (ROOT / "directory/index.html").exists():
+                    await pg.goto(HOST + "directory/", wait_until="networkidle")
+                    await pg.fill("#d-zip", "94110")
+                    await pg.wait_for_timeout(700)
+                    first = await pg.evaluate("[...document.querySelectorAll('.lst:not([hidden]) .lst-place')][0].textContent")
+                    await pg.select_option("#d-area", "collection-defense")
+                    await pg.wait_for_timeout(300)
+                    shown = await pg.evaluate("document.querySelectorAll('.lst:not([hidden])').length")
+                    status = await pg.inner_text("#dir-status")
+                    print("directory 94110:", first, "| collection defense:", shown, "|", status)
+                    if "mile" not in first or not shown or "nearest to 94110" not in status:
+                        problems.append("directory search broken")
                 # journal search: words and topics filter the list
                 await pg.goto(HOST + "news/", wait_until="networkidle")
                 await pg.fill("#j-q", "consumer")

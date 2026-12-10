@@ -172,6 +172,9 @@ em{font-style:italic}
 
 /* home: two audiences */
 .diptych{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.diptych.solo{grid-template-columns:minmax(0,1fr)}
+.diptych.solo > div{padding-inline:max(var(--gut),calc((100% - var(--wrap)) / 2 + var(--gut)))}
+.diptych.solo .marks{max-width:40em}
 .diptych > div{padding:clamp(56px,6vw,96px) clamp(28px,5.5vw,96px)}
 .diptych .side-c{background:var(--white)}
 .diptych .side-a{background:var(--night-2);color:var(--ivory);position:relative;overflow:hidden}
@@ -390,6 +393,7 @@ p.contact-line{font:300 clamp(24px,2.2vw,32px)/1.3 var(--serif);color:var(--ink)
 .site-footer a{color:var(--ivory);text-decoration:none}
 .site-footer a:hover{color:var(--gold)}
 .foot-grid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:40px 56px;padding-block:72px 56px}
+.foot-grid.foot-3{grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr))}
 .foot-grid h2{font:600 12.5px/1.4 var(--sans);letter-spacing:.08em;color:var(--gold);margin:0 0 18px}
 .foot-grid ul{list-style:none;margin:0;padding:0}
 .foot-grid li{margin-bottom:11px;font-size:15px}
@@ -428,7 +432,7 @@ p.contact-line{font:300 clamp(24px,2.2vw,32px)/1.3 var(--serif);color:var(--ink)
   .ways > li{grid-template-columns:minmax(0,1fr);gap:14px}
   .ways .act{justify-self:start;text-align:left}
   .posts > li{grid-template-columns:minmax(0,1fr);gap:6px}
-  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-grid,.foot-grid.foot-3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lost .wrap{grid-template-columns:minmax(0,1fr)}
   .lost img{justify-self:start;max-width:260px}
   .page-head .plate{opacity:.3}
