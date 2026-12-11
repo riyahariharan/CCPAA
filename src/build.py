@@ -26,7 +26,7 @@ MODE = "artifact" if "artifact" in ARGS else ("preview" if "preview" in ARGS els
 OUT = ROOT / {"prod": "site", "preview": "local-preview", "artifact": "artifact-preview"}[MODE]
 
 # ---- placeholders (see handoff notes) ----
-BASE = "https://californiaconsumerprotection.org/"
+BASE = "https://calconsumerprotection.org/"
 # The address is never written into the HTML. Where it is shown, it reads "info [at] domain [dot] com".
 # Email buttons get it from data-m (base64 of the reversed address), which site.js decodes on click,
 # so robots that read page source find nothing to collect. Set EMAIL_DOMAIN once the domain is chosen.
