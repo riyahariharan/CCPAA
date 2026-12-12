@@ -148,7 +148,7 @@ def footer(cur, absolute):
       <li>Serving consumers and attorneys across California</li></ul></div>
   </div>
   <div class="wrap foot-legal">
-    <p>The {ORG} provides general information about consumer protection law. It is not legal advice, and reading this site or contacting the association does not create an attorney-client relationship. If you need legal help, contact a lawyer or a certified lawyer referral service.</p>
+    <p>The {ORG} provides general information about consumer protection law. It is not legal advice, and reading this site or contacting the association does not create an attorney-client relationship.</p>
     <p>&copy; {YEAR} {ORG}</p>
   </div>
 </footer>"""
@@ -751,11 +751,6 @@ def build_news():
 
 def build_get_involved():
     p = "get-involved/"
-    if DIRECTORY_ON:
-        help_line = f'If you need help with a legal problem, <a href="{href("directory/#help", p)}">the Attorney Directory page</a> explains how to reach a lawyer referral service certified by the State Bar.'
-    else:
-        _, phone, tel = HELP["lrs"]
-        help_line = f'If you need help with a legal problem, call the State Bar of California at <a href="{tel}">{phone}</a> to reach a certified lawyer referral service.'
     trail = [("", "Home"), (p, "Get involved")]
     ways = [
         ("membership", "Founding Membership", "Consumer attorneys across California can apply to be among the association's first members. Membership levels will be announced as enrollment opens.",
@@ -773,7 +768,7 @@ def build_get_involved():
     body = f"""{page_head(p, trail, 'Get involved', 'The association is in its founding year. Whether you practice consumer law, care about fair markets, or were wronged by a business, there is a place for you.')}
 <section class="section"><div class="wrap"><ul class="ways">{items}</ul>
 <div class="section-head" style="margin:clamp(72px,7vw,110px) 0 0"><div><h2 id="contact">Contact</h2><p class="contact-line">{mail(None, "", p)}</p></div>
-<p>{help_line} Contacting the association does not create an attorney-client relationship.</p></div>
+<p>Contacting the association does not create an attorney-client relationship.</p></div>
 </div></section>"""
     page(p, f"Get involved | {ORG}", "Apply for Founding Membership, support the association, join the journal list, partner with us, or share your story.",
          body, schema=[crumbs_schema(trail)])
