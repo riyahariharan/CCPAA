@@ -25,13 +25,9 @@ ARGS = sys.argv[1:]
 MODE = "artifact" if "artifact" in ARGS else ("preview" if "preview" in ARGS else "prod")
 OUT = ROOT / {"prod": "site", "preview": "local-preview", "artifact": "artifact-preview"}[MODE]
 
-# ---- placeholders (see handoff notes) ----
 BASE = "https://calconsumerprotection.org/"
-# The address is never written into the HTML. Where it is shown, it reads "info [at] domain [dot] com".
-# Email buttons get it from data-m (base64 of the reversed address), which site.js decodes on click,
-# so robots that read page source find nothing to collect. Set EMAIL_DOMAIN once the domain is chosen.
-EMAIL_USER = "info"
-EMAIL_DOMAIN = "domain.com"
+EMAIL_USER = "DanLeBel"
+EMAIL_DOMAIN = "CalConsumerProtection.org"
 ORG = "California Consumer Protection Attorneys Association"
 YEAR = "2026"
 UPDATED = "November 2026"
@@ -45,19 +41,12 @@ NAV = ([("directory/", "Attorney Directory")] if DIRECTORY_ON else []) + [
        ("attorneys/", "For Attorneys"), ("advocacy/", "Advocacy"), ("news/", "Journal"), ("about/", "About")]
 
 
-def _mail_data():
-    import base64
-    return base64.b64encode(f"{EMAIL_USER}@{EMAIL_DOMAIN}"[::-1].encode()).decode()
-
-
 def mail(label, subject, cur, cls="", absolute=False):
-    """An email link that robots can't read. label=None shows the address spelled out, as in
-    "info [at] domain [dot] com". Without JavaScript the link goes to the Contact section."""
+    """Show the contact address as plain text, or link a call to action to Contact."""
     c = f' class="{cls}"' if cls else ""
-    s_attr = f' data-s="{subject}"' if subject else ""
-    shown = label if label is not None else spelled_email()
-    return (f'<a{c} href="{href("get-involved/#contact", cur, absolute)}" data-m="{_mail_data()}"{s_attr}>'
-            f'{shown}</a>')
+    if label is None:
+        return f'<span{c}>{spelled_email()}</span>'
+    return f'<a{c} href="{href("get-involved/#contact", cur, absolute)}">{label}</a>'
 
 
 def mail_to(label, m, subject, cur, cls=""):
@@ -68,7 +57,7 @@ def mail_to(label, m, subject, cur, cls=""):
 
 
 def spelled_email():
-    return f'{EMAIL_USER} [at] {EMAIL_DOMAIN.replace(".", " [dot] ")}'
+    return f'{EMAIL_USER} "at" {EMAIL_DOMAIN}'
 
 
 # ------------------------------------------------------------------ helpers
