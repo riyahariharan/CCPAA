@@ -22,9 +22,13 @@ Settings come from environment variables:
   JOURNAL_IMAP_PASSWORD, JOURNAL_IMAP_FOLDER (INBOX), JOURNAL_ALLOWED_SENDERS (comma separated),
   JOURNAL_CODE.
 
+Alternatively set JOURNAL_GOOGLE_CLIENT_ID, JOURNAL_GOOGLE_CLIENT_SECRET, and
+JOURNAL_GOOGLE_REFRESH_TOKEN to use Gmail's OAuth API. OAuth takes precedence over IMAP.
+
 Local test without a mailbox:  python3 tools/2026-12-04-journal-mail.py --eml message.eml [...]
 """
 import argparse
+import base64
 import datetime
 import email
 import email.policy
@@ -37,6 +41,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+from urllib import parse, request
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +63,9 @@ def settings():
         "folder": get("JOURNAL_IMAP_FOLDER", "INBOX"),
         "allowed": allowed,
         "code": os.environ.get("JOURNAL_CODE", "").strip(),
+        "google_client_id": get("JOURNAL_GOOGLE_CLIENT_ID"),
+        "google_client_secret": os.environ.get("JOURNAL_GOOGLE_CLIENT_SECRET", ""),
+        "google_refresh_token": os.environ.get("JOURNAL_GOOGLE_REFRESH_TOKEN", ""),
     }
 
 
@@ -241,6 +249,57 @@ def handle(msg, cfg):
 
 # ------------------------------------------------------------------ the mailbox
 
+def google_json(url, token=None, data=None):
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if data is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded" if isinstance(data, bytes) else "application/json"
+        if not isinstance(data, bytes):
+            data = json.dumps(data).encode("utf-8")
+    with request.urlopen(request.Request(url, data=data, headers=headers), timeout=30) as response:
+        return json.load(response)
+
+
+def gmail_access_token(cfg):
+    body = parse.urlencode({
+        "client_id": cfg["google_client_id"],
+        "client_secret": cfg["google_client_secret"],
+        "refresh_token": cfg["google_refresh_token"],
+        "grant_type": "refresh_token",
+    }).encode("utf-8")
+    return google_json("https://oauth2.googleapis.com/token", data=body)["access_token"]
+
+
+def check_gmail_api(cfg):
+    """Read the dedicated Gmail inbox using OAuth and mark processed mail as read."""
+    token = gmail_access_token(cfg)
+    base = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
+    results = []
+    ids = []
+    page = None
+    while True:
+        params = {"labelIds": ["INBOX", "UNREAD"], "maxResults": 100}
+        if page:
+            params["pageToken"] = page
+        listing = google_json(base + "?" + parse.urlencode(params, doseq=True), token)
+        ids.extend(item["id"] for item in listing.get("messages", []))
+        page = listing.get("nextPageToken")
+        if not page:
+            break
+    for message_id in ids:
+        ident = parse.quote(message_id, safe="")
+        response = google_json(base + "/" + ident + "?format=raw", token)
+        raw = base64.urlsafe_b64decode(response["raw"] + "===")
+        try:
+            result = handle(email.message_from_bytes(raw, policy=email.policy.default), cfg)
+        except Exception as e:  # leave it unread so the next run tries again
+            print(f"  error on one email ({type(e).__name__}); left unread")
+            continue
+        google_json(base + "/" + ident + "/modify", token, {"removeLabelIds": ["UNREAD"]})
+        results.append(result)
+    return results
+
 def check_inbox(cfg):
     results = []
     box = imaplib.IMAP4_SSL(cfg["host"], cfg["port"])
@@ -278,14 +337,22 @@ def main():
             sys.exit("Set JOURNAL_CODE and JOURNAL_ALLOWED_SENDERS first.")
         results = [handle(email.message_from_bytes(Path(f).read_bytes(), policy=email.policy.default), cfg) for f in args.eml]
     else:
-        missing = [k for k, v in (("JOURNAL_IMAP_USER", cfg["user"]), ("JOURNAL_IMAP_PASSWORD", cfg["password"]),
-                                  ("JOURNAL_CODE", cfg["code"]), ("JOURNAL_ALLOWED_SENDERS", cfg["allowed"])) if not v]
+        oauth_keys = (("JOURNAL_GOOGLE_CLIENT_ID", cfg["google_client_id"]),
+                      ("JOURNAL_GOOGLE_CLIENT_SECRET", cfg["google_client_secret"]),
+                      ("JOURNAL_GOOGLE_REFRESH_TOKEN", cfg["google_refresh_token"]))
+        oauth_requested = any(v for _, v in oauth_keys)
+        auth_keys = oauth_keys if oauth_requested else (("JOURNAL_IMAP_USER", cfg["user"]),
+                                                        ("JOURNAL_IMAP_PASSWORD", cfg["password"]))
+        missing = [k for k, v in (*auth_keys, ("JOURNAL_CODE", cfg["code"]),
+                                  ("JOURNAL_ALLOWED_SENDERS", cfg["allowed"])) if not v]
         if missing:
-            # Not set up yet. Skip quietly so scheduled runs don't fail and the site still deploys.
+            if oauth_requested:
+                sys.exit("Journal Google sign-in setup incomplete. Missing " + ", ".join(missing) + ".")
+            # Legacy IMAP is not set up yet; don't block regular site deploys.
             print("Journal inbox not set up yet, skipping. Missing " + ", ".join(missing) + ".")
             results = []
         else:
-            results = check_inbox(cfg)
+            results = check_gmail_api(cfg) if oauth_requested else check_inbox(cfg)
     for action, detail in results:
         print(f"{action}: {detail}")
     changed = any(a in ("added", "removed") for a, _ in results)
