@@ -30,19 +30,22 @@ menu link, the homepage search, the footer links, the membership perk and the li
 
 ### One-time setup
 
-1. Create a Gmail account just for this, for example a new address for CCPAA journal updates.
-2. In that Google account, turn on 2-Step Verification, then create an **App password** (Google Account, Security, App passwords). Copy the 16-character password.
-3. In the GitHub repository, open Settings, then Secrets and variables, then Actions, and add these repository secrets.
+1. Create a dedicated Gmail account for CCPAA journal updates.
+2. Create a Google Cloud project owned by that account and enable the Gmail API. Configure the OAuth consent screen for personal use or a limited audience, and request only `https://www.googleapis.com/auth/gmail.modify`. For an External app, use **In Production** for a long-lived refresh token; Google expires refresh tokens after seven days in **Testing**.
+3. Create an OAuth client of type **Web application**. Add `https://developers.google.com/oauthplayground` as an authorized redirect URI. In [OAuth Playground](https://developers.google.com/oauthplayground/), open settings, select **Use your own OAuth credentials** and **Offline** access, and enter that client's ID and secret. Authorize the `https://www.googleapis.com/auth/gmail.modify` scope while signed into the dedicated Gmail account. Exchange the code for tokens and copy the **refresh token**. Remove the Playground redirect URI from the client afterward.
+4. In the GitHub repository, open Settings, then Secrets and variables, then Actions, and add these repository secrets. Never put tokens or client secrets in the source repository or an issue.
 
 | Secret | Value |
 |---|---|
-| `JOURNAL_IMAP_USER` | the Gmail address |
-| `JOURNAL_IMAP_PASSWORD` | the app password from step 2 |
+| `JOURNAL_GOOGLE_CLIENT_ID` | OAuth web client ID |
+| `JOURNAL_GOOGLE_CLIENT_SECRET` | OAuth web client secret |
+| `JOURNAL_GOOGLE_REFRESH_TOKEN` | refresh token from the dedicated Gmail account |
 | `JOURNAL_ALLOWED_SENDERS` | addresses allowed to publish, separated by commas |
 | `JOURNAL_CODE` | a code word that must appear in the subject, something not easy to guess |
-| `JOURNAL_IMAP_HOST` | leave out for Gmail, or the mail server name for another provider |
 
-4. Open the Actions tab and run **Journal and site** once by hand to confirm it signs in.
+5. Open the Actions tab and run **Journal and site** once by hand to confirm it connects. If any Google OAuth secret is present, the Gmail API is used instead of IMAP.
+
+For a different mailbox or a Gmail account with App Passwords enabled, the older IMAP option is still supported with `JOURNAL_IMAP_USER`, `JOURNAL_IMAP_PASSWORD` (the app password, not the regular account password), and optional `JOURNAL_IMAP_HOST`.
 
 ### Sending an update
 
@@ -67,6 +70,7 @@ sender addresses, because logs on a public repository are public.
 ### Notes
 
 - GitHub pauses scheduled workflows in a public repository after 60 days with no commits. Any push, or any published update, keeps it running. The Actions tab has a button to turn it back on.
+- The Gmail API connection marks processed messages as read. If the site commit fails after that, the PDF remains in the workflow checkout but is not published; mark that message unread and rerun the workflow. This is the same recovery procedure as the IMAP connection.
 - Directory emails are stored encoded in `src/directory.py` and are never written as plain text into the pages.
 
 ## Moving to DreamHost later
