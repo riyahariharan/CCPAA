@@ -39,6 +39,9 @@ jobs:
           JOURNAL_IMAP_HOST: ${{ secrets.JOURNAL_IMAP_HOST }}
           JOURNAL_IMAP_USER: ${{ secrets.JOURNAL_IMAP_USER }}
           JOURNAL_IMAP_PASSWORD: ${{ secrets.JOURNAL_IMAP_PASSWORD }}
+          JOURNAL_GOOGLE_CLIENT_ID: ${{ secrets.JOURNAL_GOOGLE_CLIENT_ID }}
+          JOURNAL_GOOGLE_CLIENT_SECRET: ${{ secrets.JOURNAL_GOOGLE_CLIENT_SECRET }}
+          JOURNAL_GOOGLE_REFRESH_TOKEN: ${{ secrets.JOURNAL_GOOGLE_REFRESH_TOKEN }}
           JOURNAL_ALLOWED_SENDERS: ${{ secrets.JOURNAL_ALLOWED_SENDERS }}
           JOURNAL_CODE: ${{ secrets.JOURNAL_CODE }}
         run: python tools/2026-12-04-journal-mail.py
